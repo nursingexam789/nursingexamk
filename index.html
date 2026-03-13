@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รวมข้อสอบวิเคราะห์สภาการพยาบาล (8 วิชา)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+        @media (min-width: 500px) {
+            .slide-container {
+                height: 95vh;
+                border-radius: 24px;
+                border: 1px solid #e2e8f0;
+            }
+        }
+        .choice-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            color: #064e3b !important;
+        }
+        .wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #7f1d1d !important;
+        }
+        .correct-mark { background-color: #10b981 !important; color: white !important; border-color: #10b981 !important; }
+        .wrong-mark { background-color: #ef4444 !important; color: white !important; border-color: #ef4444 !important; }
+        
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .logo-container {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #eef2ff;
+            margin: 0 auto 1.5rem;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .copyright-text {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ระบบ Login Overlay บังหน้าจอไว้จนกว่าจะกรอกอีเมลถูก -->
+    <div id="login-screen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex flex-col items-center justify-center p-4 transition-opacity duration-300">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center border border-slate-100 fade-in">
+            <div class="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-indigo-100">
+                <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-800 mb-2">Private Access</h2>
+            <p class="text-sm text-slate-500 mb-6">กรุณากรอกอีเมลที่ได้รับอนุญาตเพื่อทำข้อสอบ</p>
+            
+            <input type="email" id="email-input" placeholder="example@gmail.com" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 mb-4 text-left font-sans transition-all text-slate-700" onkeypress="handleKeyPress(event)">
+            
+            <button onclick="verifyEmail()" class="w-full py-3.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg flex items-center justify-center gap-2 group">
+                เข้าสู่ระบบ
+                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+            <div id="login-error" class="text-red-500 text-sm mt-4 hidden font-medium bg-red-50 py-2.5 rounded-lg border border-red-100">
+                ⚠️ อีเมลนี้ไม่มีสิทธิ์เข้าใช้งาน
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-container">
+        <!-- Header -->
+        <div id="quiz-header" class="hidden bg-indigo-600 text-white px-6 py-4 shadow-md z-20 shrink-0">
+            <div class="flex justify-between items-center mb-2">
+                <div>
+                    <h1 class="text-lg font-bold text-white">วิเคราะห์สภาฯ 8 วิชา</h1>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="bg-indigo-500 text-[10px] px-2 py-0.5 rounded-full border border-indigo-400 flex items-center gap-1 text-white">
+                            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span id="timer-display">00:00</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="bg-indigo-700 px-3 py-1 rounded-full text-sm font-bold border border-indigo-500 text-white">
+                    <span id="current-q">1</span> / 40
+                </div>
+            </div>
+            <div class="w-full bg-indigo-800/30 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-200 h-full transition-all duration-300" style="width: 2.5%"></div>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll p-4 bg-slate-50 flex flex-col" id="content-area">
+            
+            <!-- หน้าแรก (Start Screen) -->
+            <div id="start-screen" class="relative flex-1 flex flex-col items-center justify-center text-center p-6 fade-in">
+                <div class="logo-container">
+                    <img id="main-logo" src="https://lh3.googleusercontent.com/pw/AP1GczOhXkW4oWwrsLnG0l496-ZmoL2P8kBT3KJ4xIbToTSMaA__Sz5x0L1x3mu0_ppAq74cXYnGlUO9KxYqKxh2YEstUaCZM1hoKHiUULQ6y2e7LvOQE1gyznDaU0Qptj5oSLdfbV7-FOWTpnbRUrpCeNrmMQ=w915-h915-s-no-gm?authuser=0" alt="Logo" class="w-full h-full object-cover" 
+                         onerror="this.src='https://cdn-icons-png.flaticon.com/512/3844/3844621.png';">
+                </div>
+
+                <h2 class="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-1">Nursing Preparation</h2>
+                <h1 class="text-3xl font-extrabold text-slate-800 mb-8 leading-tight tracking-tight">
+                    รวมข้อสอบวิเคราะห์<br>สภาการพยาบาล (8 วิชา)
+                    <br><span class="text-indigo-500 text-xl font-bold">(สุ่มโจทย์)</span>
+                </h1>
+                
+                <button onclick="startQuiz()" class="w-full max-w-[280px] py-4 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 flex items-center justify-center gap-3 group mb-12">
+                    เริ่มทำข้อสอบ
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+
+                <!-- เครดิตลิขสิทธิ์ -->
+                <div class="mt-auto pb-4 flex flex-col items-center gap-2">
+                    <div class="bg-indigo-50 px-6 py-2.5 rounded-full border border-indigo-100 shadow-sm">
+                        <span class="text-sm font-bold text-indigo-800 tracking-wide">การพยาบาลเม้นหนาม</span>
+                    </div>
+                    <span class="copyright-text">© ลิขสิทธิ์ของการพยาบาลเม้นหนาม</span>
+                </div>
+            </div>
+
+            <!-- หน้าสรุปคะแนน (Result Screen) -->
+            <div id="result-screen" class="hidden fade-in py-6 flex-1 flex flex-col text-center">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800 tracking-tight text-center">ส่งข้อสอบเรียบร้อย!</h2>
+                    <p class="text-slate-500 font-light text-center">ผลการประเมินของคุณ</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-8 text-center">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="block text-3xl font-bold text-indigo-600" id="result-score">0 / 40</span>
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">คะแนนที่ได้</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="block text-3xl font-bold text-blue-600" id="result-time">00:00</span>
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">เวลาที่ใช้</span>
+                    </div>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 mb-8 text-center">
+                    <span class="block text-sm text-indigo-800 font-medium mb-1">ร้อยละของคุณ</span>
+                    <span class="text-4xl font-black text-indigo-700" id="result-percent">0%</span>
+                </div>
+                <div class="space-y-3 mb-10">
+                    <button onclick="viewReview()" class="w-full py-4 bg-white border border-indigo-600 text-indigo-600 font-bold rounded-xl hover:bg-teal-50 transition-colors shadow-sm">ตรวจสอบเฉลยละเอียด</button>
+                    <button onclick="resetQuiz()" class="w-full py-4 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg">กลับหน้าแรก</button>
+                </div>
+                <div class="mt-auto text-center pb-2">
+                    <span class="copyright-text">© ลิขสิทธิ์ของการพยาบาลเม้นหนาม</span>
+                </div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="question-view" class="hidden flex-1 flex flex-col">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 mb-4 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1.5 h-full bg-indigo-500"></div>
+                    <span class="text-indigo-600 font-bold text-xs block mb-2 uppercase tracking-widest tracking-tighter">Case Analysis</span>
+                    <p id="question-text" class="text-lg text-slate-800 font-medium leading-relaxed"></p>
+                </div>
+
+                <div class="space-y-3 mb-6" id="choices-container"></div>
+
+                <div id="explanation-box" class="hidden fade-in bg-indigo-50 border border-indigo-100 rounded-2xl p-5 mb-6 shadow-sm">
+                    <div class="flex items-center gap-2 mb-2 text-indigo-800 font-bold">
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        คำอธิบายเพิ่มเติม
+                    </div>
+                    <div id="explanation-content" class="text-slate-700 text-[14px] leading-relaxed"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-medium flex items-center justify-center gap-2 shadow-sm transition-colors hover:bg-slate-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        ย้อนกลับ
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center gap-2 shadow-md transition-all hover:bg-indigo-700">
+                        <span id="next-text">ถัดไป</span>
+                        <svg id="next-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                 <div class="mb-4">
+                    <select id="jump-select" onchange="jumpToQuestion(this.value)" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm text-slate-600 bg-white shadow-sm outline-none"></select>
+                </div>
+                
+                <div class="text-center pb-2">
+                    <span class="copyright-text">© ลิขสิทธิ์ของการพยาบาลเม้นหนาม</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ตั้งค่ารายชื่ออีเมลที่อนุญาตให้ใช้งานได้ที่นี่
+        // ==========================================
+        const ALLOWED_EMAILS = [
+            "admin@gmail.com",
+            "student1@gmail.com",
+            "nurse2024@hotmail.com",
+            "wmatphumee@gmail.com",
+            "Boonpipop2606@gmail.com",
+            "kawaiiyuyu8@gmail.com",
+        ];
+
+        // ฟังก์ชันตรวจสอบอีเมล
+        function verifyEmail() {
+            const emailInput = document.getElementById('email-input').value.trim().toLowerCase();
+            const errorMsg = document.getElementById('login-error');
+            
+            // แปลงอีเมลในระบบให้รองรับทั้งตัวพิมพ์เล็กและตัวพิมพ์ใหญ่ เพื่อป้องกันการล็อกอินผิดพลาด
+            const isAllowed = ALLOWED_EMAILS.some(email => email.toLowerCase() === emailInput);
+            
+            if (isAllowed) {
+                // ถ้าอีเมลถูกต้อง ให้ซ่อนหน้าล็อกอิน
+                document.getElementById('login-screen').classList.add('hidden');
+                errorMsg.classList.add('hidden');
+            } else {
+                // ถ้าไม่ถูกต้อง ให้แสดงแจ้งเตือน
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        // กด Enter เพื่อล็อกอินได้
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                verifyEmail();
+            }
+        }
+
+        const allQuestions = [
+            { id: 1, q: "ผู้ป่วยชายอายุ 58 ปี ประวัติ HT และ Dyslipidemia มาด้วยอาการ Chest pain แบบ Squeezing pain ร้าวไปกรามซ้าย มี Diaphoresis ขณะพัก 20 นาที ผล EKG พบ ST-segment elevation ที่ Lead II, III, AVF พยาบาลประเมิน V/S: BP 90/60 mmHg, PR 110 bpm, RR 24 bpm, SpO2 92% กิจกรรมทางการพยาบาลใดควรทำเป็นอันดับแรก?", choices: ["ดูแลให้ยา Sublingual Nitroglycerin 1 เม็ด ทันที", "เจาะเลือดส่งตรวจ Cardiac Marker (Troponin T/I) เร่งด่วน", "จัดท่า Semi-Fowler's position และดูแลให้ Oxygen 4 LPM via Nasal Cannula", "เตรียมเครื่อง Defibrillator และอุปกรณ์ CPR ให้พร้อมข้างเตียง"], ans: 3, exp: "ผู้ป่วยมีอาการของ Inferior Wall MI ร่วมกับภาวะ Hypoxia (SpO2 92%) และ Hypotension การได้รับออกซิเจนช่วยลดอาการขาดเลือดของกล้ามเนื้อหัวใจ และการจัดท่าช่วยให้การระบายอากาศดีขึ้น ซึ่งเป็น First action ตามหลัก MONA" },
+            { id: 2, q: "หญิงตั้งครรภ์ G2P1 GA 39 weeks ผล EFM พบ Early deceleration สลับกับ Variable deceleration เป็นระยะ ทันทีที่ถุงน้ำคร่ำแตกเอง (SROM) พบว่า FHR ลดลงเหลือ 80 bpm และไม่กลับคืนสู่ค่าปกติภายใน 2 นาที พยาบาลควรเลือกท่าทางใดให้ผู้ป่วยทันที?", choices: ["Left lateral position", "Semi-Fowler's position", "Lithotomy position", "Trendelenburg position หรือ Knee-chest position"], ans: 4, exp: "การลดลงของ FHR อย่างรวดเร็วและนาน (Prolonged deceleration) หลังน้ำคร่ำแตก เสี่ยงต่อภาวะ Cord Prolapse ท่าศีรษะต่ำหรือเข่าชิดอกช่วยให้ส่วนนำทารกถอยกลับ เพื่อลดการกดทับสายสะดือ" },
+            { id: 3, q: "เด็กหญิงอายุ 4 ปี มาด้วยอาการไข้สูง 39.5 องศาเซลเซียส ไอเสียงก้อง (Barking cough) และมีอาการ Inspiratory stridor ขณะพัก พบอาการปีกจมูกบาน และอกนุ่มชัดเจน พยาบาลควรเตรียมอุปกรณ์ใดเพื่อช่วยเหลือตามลำดับความสำคัญ?", choices: ["อุปกรณ์สำหรับ Intubation และพ่นยา Nebulized Epinephrine", "ไม้กดลิ้นเพื่อตรวจดูคอและต่อมทอนซิล", "ชุดสวนปัสสาวะเพื่อเก็บปัสสาวะส่งตรวจ", "ผ้าชุบน้ำผสมแอลกอฮอล์เพื่อรีบลดไข้"], ans: 1, exp: "เด็กมีอาการของ Croup ระดับรุนแรง การใช้ Epinephrine ช่วยลดอาการบวมได้เร็ว และต้องเตรียมอุปกรณ์ใส่ท่อช่วยหายใจหากเกิดภาวะหายใจล้มเหลว ห้ามใช้ไม้กดลิ้นเพราะอาจกระตุ้นให้ทางเดินหายใจปิดสนิท" },
+            { id: 4, q: "ผู้ป่วย Schizophrenia ได้รับยา Haloperidol มาเป็นเวลา 1 สัปดาห์ ต่อมามีอาการไข้สูง 40 องศาเซลเซียส กล้ามเนื้อเกร็งแข็งทั่วตัว (Lead-pipe rigidity) ความดันโลหิตสูง และสับสน พยาบาลควรสงสัยภาวะใดและเตรียมยาใด?", choices: ["Serotonin Syndrome และยา Cyproheptadine", "Acute Dystonia และยา Benztropine (Cogentin)", "Tardive Dyskinesia และยาคลายกล้ามเนื้อ", "Neuroleptic Malignant Syndrome (NMS) และยา Bromocriptine/Dantrolene"], ans: 4, exp: "NMS เป็นภาวะแทรกซ้อนรุนแรงจากยา Antipsychotics มีอาการเด่นคือตัวเกร็งแข็ง (Rigidity), ไข้สูงมาก และระบบประสาทอัตโนมัติทำงานผิดปกติ" },
+            { id: 5, q: "พยาบาลเยี่ยมบ้านพบผู้ป่วยเบาหวานที่มีแผลที่เท้าลึกถึงขั้นกล้ามเนื้อ (Grade 3 Wagner) บวมแดง มีหนอง และมีกลิ่นเหม็น พยาบาลควรดำเนินการอย่างไร?", choices: ["ทำแผลด้วย Wet-to-dry dressing และสอนญาติทำแผลเองที่บ้าน", "ให้ยารับประทาน Amoxicillin ที่พยาบาลมีติดกระเป๋าเยี่ยมบ้านไปก่อน", "แนะนำให้แช่เท้าในน้ำเกลืออุ่นๆ เพื่อลดบวมและล้างหนอง", "ประเมินระดับความรู้สึก (Monofilament test) และประสานงานส่งต่อเพื่อทำ Debridement ทันที"], ans: 4, exp: "แผล Grade 3 ที่ติดเชื้อรุนแรงเสี่ยงต่อการติดเชื้อเข้ากระแสเลือด (Sepsis) ต้องได้รับการล้างเนื้อตายและให้ยาปฏิชีวนะทางหลอดเลือดดำในโรงพยาบาล" },
+            { id: 6, q: "ผู้สูงอายุหลังผ่าตัดเปลี่ยนข้อเข่า (TKA) ได้ 1 วัน จู่ๆ มีอาการสับสน จำญาติไม่ได้ และกระสับกระส่าย SpO2 90% (Room air) พยาบาลควรตรวจสอบสิ่งใดเป็นลำดับแรก?", choices: ["ประเมินความชัดเจนของเสียงปอดและการหายใจ (Lung sounds)", "ประเมินภาวะการคั่งของปัสสาวะ (Bladder scan)", "เจาะเลือดดูระดับ Electrolyte และ BUN/Cr", "ใช้สายรัด (Restraints) เพื่อป้องกันการดึงสายน้ำเกลือ"], ans: 1, exp: "ภาวะสับสนเฉียบพลัน (Delirium) ในผู้สูงอายุหลังผ่าตัดมักเกิดจากภาวะพร่องออกซิเจน (Hypoxia) ต้องประเมินระบบหายใจเพื่อหาทางแก้ไขด่วน" },
+            { id: 7, q: "พยาบาลได้รับคำสั่งให้ฉีดยาปฏิชีวนะที่ผู้ป่วยมีประวัติแพ้ยาอย่างรุนแรง (Anaphylaxis) แต่แพทย์ยืนยันให้ฉีด หากพยาบาลฉีดจนผู้ป่วยเสียชีวิต พยาบาลมีความผิดอย่างไร?", choices: ["ประมาทเลินเล่ออย่างร้ายแรง (Gross Negligence)", "ไม่มีมีความผิดเนื่องจากทำตามคำสั่งแพทย์ที่เป็นลายลักษณ์อักษร", "มีความผิดฐานพยายามฆ่าโดยเจตนาเล็งเห็นผล", "มีความผิดเฉพาะวินัยพยาบาลแต่ไม่มีความผิดทางอาญา"], ans: 1, exp: "พยาบาลมีหน้าที่ทักท้วงหากเห็นว่าคำสั่งนั้นจะก่ออันตรายต่อผู้ป่วยชัดเจน การทำตามคำสั่งที่ผิดมาตรฐานวิชาชีพไม่สามารถนำมาอ้างเพื่อพ้นผิดได้" },
+            { id: 8, q: "ผู้ป่วยหญิงปวดท้องรุนแรงบริเวณขวาบน (RUQ) ร้าวไปไหล่ขวา มีคลื่นไส้อาเจียนหลังรับประทานอาหารทอด ตรวจร่างกายพบ Positive Murphy's sign พยาบาลควรวินิจฉัยเบื้องต้นเป็นโรคใด?", choices: ["ตับอ่อนอักเสบเฉียบพลัน (Acute Pancreatitis)", "แผลในกระเพาะอาหารทะลุ (Perforated Peptic Ulcer)", "ตับอักเสบเฉียบพลัน (Acute Hepatitis)", "ถุงน้ำดีอักเสบเฉียบพลัน (Acute Cholecystitis)"], ans: 4, exp: "Murphy's sign (ปวดขณะหายใจเข้าเมื่อกดบริเวณใต้ชายโครงขวา) และการปวดสัมพันธ์กับอาหารมัน เป็นอาการเด่นของโรคถุงน้ำดีอักเสบ" },
+            { id: 9, q: "ผู้ป่วยอุบัติเหตุทางรถยนต์ มี Head injury ระดับความรู้สึกตัวลดลง V/S: BP 180/60 mmHg, PR 45 bpm, RR 10 bpm พยาบาลควรเตรียมการพยาบาลเพื่อเป้าหมายใด?", choices: ["ให้สารน้ำปริมาณมากเพื่อรักษาภาวะ Hypovolemic shock", "ดูแลให้ยา Atropine เพื่อเพิ่มอัตราการเต้นของหัวใจ", "จัดท่าหัวต่ำ (Trendelenburg) เพื่อเพิ่มเลือดไปเลี้ยงสมอง", "ลดความดันในกะโหลกศีรษะ (Decreasing ICP) และเตรียมช่วยหายใจ"], ans: 4, exp: "อาการ Cushing's Triad (ความดันสูง-ชีพจรช้า-หายใจผิดปกติ) บ่งบอกถึงภาวะความดันในสมองสูง (IICP) ระยะอันตราย" },
+            { id: 10, q: "ผู้ป่วยโรคหืด (Asthma) ใช้ Peak Flow Meter เป่าได้ค่า 60% จากค่าที่ดีที่สุด (Personal Best) และมีอาการหายใจลำบาก พยาบาลควรแนะนำอย่างไร?", choices: ["ให้กินยาพาราเซตามอลและนอนพักผ่อนมากๆ", "รีบไปโรงพยาบาลทันทีโดยไม่ต้องใช้ยาที่บ้าน", "ใช้ยาควบคุมอาการ (Inhaled Corticosteroid) เพิ่มเป็น 2 เท่า", "ใช้ยาขยายหลอดลมกลุ่ม SABA (เช่น Salbutamol inhaler) ทันที"], ans: 4, exp: "ค่า 50-80% อยู่ใน Yellow zone (โซนสีเหลือง) หมายถึงอาการกำเริบระดับปานกลาง ต้องใช้ยาพ่นขยายหลอดลมออกฤทธิ์เร็วทันที" },
+            { id: 11, q: "ผู้ป่วย CKD Stage 5 มีอาการอ่อนแรง ใจสั่น ผล Lab: Serum Potassium 6.8 mEq/L, EKG พบ Tall peaked T และ Wide QRS พยาบาลควรเตรียมอุปกรณ์ใดเร่งด่วนที่สุด?", choices: ["เตรียมชุดพ่นยา Salbutamol (Ventolin) NB", "เตรียม 50% Glucose 50 mL + RI 10 units IV", "เตรียมสวนล้างลำไส้ด้วย Kayexalate", "เตรียม 10% Calcium Gluconate 10 mL IV push ช้าๆ"], ans: 4, exp: "ในภาวะ Hyperkalemia ที่ EKG ผิดปกติ Calcium Gluconate คือยาตัวแรกเพื่อปกป้องกล้ามเนื้อหัวใจจากฤทธิ์ของโพแทสเซียม" },
+            { id: 12, q: "หญิงตั้งครรภ์ GA 34 weeks ปวดท้องรุนแรงเฉียบพลัน เลือดออกสีคล้ำเล็กน้อย ตรวจพบ 'Woody-hard uterus' พยาบาลควรประเมินภาวะใด?", choices: ["รกเกาะต่ำ (Placenta Previa)", "มดลูกแตก (Uterine Rupture)", "ภาวะครรภ์เป็นพิษรุนแรง (Severe Pre-eclampsia)", "รกรอกตัวก่อนกำหนด (Abruptio Placentae)"], ans: 4, exp: "อาการปวดท้องรุนแรง มดลูกแข็งเกร็ง (Woody-hard) และเลือดออกสีคล้ำ เป็นอาการคลาสสิกของรกรอกตัวก่อนกำหนด" },
+            { id: 13, q: "เด็กป่วยเป็นไข้เลือดออก วันที่ 4 ไข้ลดลงอย่างรวดเร็วแต่กระสับกระส่าย ตัวเย็น V/S: BP 90/70 mmHg, PR 120 bpm, Hct 50% พยาบาลควรระบุภาวะวิกฤตนี้อย่างไร?", choices: ["ภาวะไข้ลดและเข้าสู่ระยะพักฟื้น (Convalescent phase)", "ภาวะขาดน้ำจากการมีไข้สูง (Dehydration)", "การติดเชื้อในกระแสเลือด (Septic Shock)", "Dengue Shock Syndrome (DSS) - ระยะวิกฤต"], ans: 4, exp: "ไข้ลดแต่ชีพจรเบาเร็ว และ Narrow pulse pressure (90-70 = 20 mmHg) ร่วมกับ Hct สูงขึ้น บ่งบอกถึงภาวะช็อกจากการรั่วของพลาสมา" },
+            { id: 14, q: "ผู้ป่วยได้รับ Lithium Carbonate แล้วมีอาการคลื่นไส้ ท้องเสีย พูดไม่ชัด (Slurred speech) เดินเซ และมือสั่นรุนแรง พยาบาลควรทำสิ่งใดก่อน?", choices: ["ดูแลให้ดื่มน้ำมากๆ เพื่อขับยาออกทางปัสสาวะ", "ให้ยา Propranolol เพื่อลดอาการสั่นของมือ", "แนะนำให้ลดปริมาณเกลือในอาหารลง", "งดให้ยา Lithium ทันที และรายงานแพทย์เพื่อเจาะระดับยาในเลือด"], ans: 4, exp: "อาการพูดไม่ชัด เดินเซ และมือสั่นรุนแรง เป็นอาการของ Lithium Toxicity ต้องหยุดยาและเจาะเลือดทันที" },
+            { id: 15, q: "พยาบาลพบแม่บ้านทิ้งเข็มฉีดยาใช้แล้วลงในถุงขยะสีแดงรวมกับผ้าก๊อซ พยาบาลควรแนะนำอย่างไร?", choices: ["สามารถทิ้งรวมกันได้ตราบเท่าที่เป็นถุงสีแดง", "ให้สวมปลอกเข็มกลับคืนก่อนทิ้งลงถุงแดงเพื่อความปลอดภัย", "ให้นำเข็มไปต้มฆ่าเชื้อก่อนทิ้งลงถังขยะปกติ", "เข็มฉีดยาต้องทิ้งในกล่องพลาสติกแข็ง (Sharp container) และไม่สวมปลอกเข็มกลับ"], ans: 4, exp: "ของมีคมต้องแยกจากขยะติดเชื้อทั่วไปและทิ้งในภาชนะเฉพาะที่มีฝาปิดมิดชิดเพื่อป้องกันการทิ่มตำ" },
+            { id: 16, q: "ผู้สูงอายุสำลักอาหาร มีอาการปวดอักเสบที่ปอดขวาล่าง (Right lower lobe) พยาบาลควรจัดท่าทางอย่างไรเพื่อระบายเสมหะ?", choices: ["นอนตะแคงขวา (Right lateral)", "นอนหงายราบ (Supine position) ไม่หนุนหมอน", "ท่านอนคว่ำ (Prone position)", "นอนตะคะแคงซ้าย (Left lateral) โดยให้ปอดข้างขวาอยู่ด้านบน"], ans: 4, exp: "หลักการของ Postural Drainage คือให้ส่วนที่มีพยาธิสภาพอยู่ด้านบน เพื่อใช้แรงโน้มถ่วงช่วยให้เสมหะไหลลงมา" },
+            { id: 17, q: "ทารกแรกเกิดมีตัวเขียว ร้องเสียงเบา activity น้อย อีก 2 นาทีต่อมา ลำตัวสีชมพู ร้องเสียงเบา activity เพิ่มขึ้น การพยาบาลอันดับแรก คือข้อใด", choices: ["Keep warm", "Clear airway", "จัดท่านอนศีรษะต่ำ", "ให้ O2 mask 5 LPM"], ans: 2, exp: "ทารกแรกเกิดที่มีตัวเขียวและทางเดินหายใจไม่โล่ง ขั้นตอนแรกที่สำคัญที่สุดคือการทำทางเดินหายใจให้โล่ง (Clear Airway) เพื่อช่วยในการแลกเปลี่ยนก๊าซ" },
+            { id: 18, q: "ผู้ป่วยระยะสุดท้ายทำหนังสือแสดงเจตนาปฏิเสธการใส่ท่อช่วยหายใจ (Living Will) แต่เมื่อหมดสติ ญาติจะให้ช่วยชีวิตเต็มที่ พยาบาลควรทำอย่างไร?", choices: ["ยึดหลัก Beneficence และทำตามความต้องการของญาติ", "ยึดหลัก Non-maleficence และทำการกู้ชีพ (CPR)", "รอคำวินิจฉัยจากคณะกรรมการจริยธรรมของโรงพยาบาล", "ยึดหลัก Autonomy และปฏิบัติตามหนังสือเจตนาของผู้ป่วย"], ans: 4, exp: "ตามกฎหมาย หนังสือแสดงเจตนามีผลบังคับใช้ และสิทธิในการตัดสินใจของตัวผู้ป่วย (Autonomy) มีลำดับความสำคัญสูงสุด" },
+            { id: 19, q: "ผู้ป่วยหายใจลำบากมาก Trachea shift (หลอดลมเอียง) ไปทางซ้าย, เส้นเลือดคอโป่งพอง และเสียงปอดข้างขวาหายไป พยาบาลควรเตรียมช่วยในหัตถการใด?", choices: ["การใส่ท่อช่วยหายใจ (Intubation)", "การใส่สายระบายทรวงอก (Chest drain/ICD)", "การ Pericardiocentesis", "Needle Thoracocentesis เพื่อระบายลมออกจากช่องอก"], ans: 4, exp: "อาการบ่งบอกถึงภาวะ Tension Pneumothorax ซึ่งเป็นภาวะฉุกเฉินต้องระบายลมออกทันที" },
+            { id: 20, q: "หญิงหลังคลอดได้รับ MgSO4 ประเมินพบ RR 10 bpm, Urine output 20 mL/hr, DTR +1 พยาบาลควรทำอย่างไร?", choices: ["ให้ยาขับปัสสาวะ (Furosemide) เพื่อเพิ่มปัสสาวะ", "จัดท่าหัวสูงเพื่อให้ผู้ป่วยหายใจสะดวกขึ้นและให้ยาต่อ", "กระตุ้นให้ผู้ป่วยดื่มน้ำมากๆ เพื่อช่วยขับยาออก", "หยุดให้ยา MgSO4 ทันทีและรายงานแพทย์"], ans: 4, exp: "สัญญาณของ MgSO4 เกินขนาด (Toxicity) คือ หายใจช้า, ปัสสาวะออกน้อย และ Reflex ลดลง ต้องหยุดยาทันที" },
+            { id: 21, q: "ผล ABG: pH 7.28, PaCO2 65 mmHg, HCO3 28 mEq/L พยาบาลควรแปลผลอย่างไร?", choices: ["Metabolic Acidosis", "Respiratory Alkalosis", "Respiratory Acidosis fully compensated", "Respiratory Acidosis with partial compensation"], ans: 4, exp: "pH ต่ำ (Acidosis) และ PaCO2 สูง (Respiratory) โดยมี HCO3 เริ่มสูงขึ้นเพื่อชดเชยแต่ pH ยังไม่ปกติ" },
+            { id: 22, q: "ทารกแรกเกิดหลังคลอดทันที มีตัวแดงสม่ำเสมอ ร้องเสียงดังดี มีการเคลื่อนไหวของแขนขาและงอตัวดี อัตราการเต้นของหัวใจ 110 ครั้งต่อนาที แต่เมื่อนำสายยางดูดเสมหะในจมูกทารกมีการจามและไอ พยาบาลควรให้คะแนน Apgar score ที่ 1 นาทีเท่าใด?", choices: ["8 คะแนน", "9 คะแนน", "10 คะแนน", "7 คะแนน"], ans: 3, exp: "ทารกรายนี้ได้คะแนนเต็มในทุกหัวข้อ: Appearance=2, Pulse=2, Grimace=2, Activity=2, Respiration=2 รวมเป็น 10 คะแนน" },
+            { id: 23, q: "หญิงหลังคลอด 1 ชม. มีเลือดแดงสดไหลรินตลอดเวลา แต่มดลูกหดรัดตัวดี (Firm uterus) พยาบาลควรวิเคราะห์สาเหตุว่าเกิดจากอะไร?", choices: ["มดลูกหดรัดตัวไม่ดี (Uterine Atony)", "มีเศษรกค้างในโพรงมดลูก (Retained Fragments)", "ภาวะเลือดแข็งตัวผิดปกติ (Coagulopathy)", "การฉีกขาดของทางเดินคลอด (Laceration of birth canal)"], ans: 4, exp: "ลักษณะเด่นของการฉีกขาดคือ มดลูกหดรัดตัวดีแต่มีเลือดสีแดงสดไหลรินตลอดเวลา" },
+            { id: 24, q: "ผู้ป่วยติดสุราเรื้อรังมีอาการสับสน เดินเซ พยาบาลควรเตรียมให้อะไรก่อนการให้สารน้ำผสม Glucose?", choices: ["5% DN/2 1,000 mL IV", "ให้ยา Haloperidol เพื่อสงบอาการสับสน", "ให้ Albumin ทางหลอดเลือดดำ", "ให้ Thiamine (Vitamin B1)"], ans: 4, exp: "ป้องกันภาวะ Wernicke's Encephalopathy เพราะถ้าให้น้ำตาลก่อนวิตามิน B1 จะทำให้สมองเสียหายถาวร" },
+            { id: 25, q: "มีนักเรียน 15 คนท้องเสียหลังทานมื้อกลางวันที่โรงเรียน ขั้นตอนแรกของการสอบสวนโรคคืออะไร?", choices: ["เก็บตัวอย่างอาหารและอาเจียนส่งตรวจ", "สั่งปิดโรงอาหารของโรงเรียนทันที", "ให้ยาปฏิชีวนะแก่นักเรียนทุกคนในโรงเรียน", "ยืนยันการระบาดโดยการตรวจสอบ Case definition และจำนวนผู้ป่วยจริง"], ans: 4, exp: "ขั้นตอนแรกของการสอบสวนโรคคือการยืนยันว่ามีการระบาดเกิดขึ้นจริง (Verify the outbreak)" },
+            { id: 26, q: "ผู้สูงอายุทานยาหลายชนิด (Polypharmacy) แล้วหน้ามืดเวลาลุกยืน ยาคู่ใดส่งเสริมกันมากที่สุด?", choices: ["Enalapril เพียงอย่างเดียว", "ยาพาราเซตามอลที่ผู้ป่วยกินแก้ปวด", "วิตามินรวมที่ผู้ป่วยรับประทานเสริม", "Amitriptyline และ Furosemide"], ans: 4, exp: "Amitriptyline (TCA) และ Furosemide (ยาขับปัสสาวะ) ทั้งคู่ทำให้เกิด Orthostatic hypotension ได้สูง" },
+            { id: 27, q: "ผู้ป่วย HIV ขอไม่ให้บอกภรรยา แต่พยาบาลเห็นภรรยาทำแผลให้สามีโดยไม่ใส่ถุงมือ พยาบาลควรทำอย่างไร?", choices: ["บอกความจริงภรรยาทันทีเพราะเธอมีสิทธิที่จะรู้", "เพิกเฉยเพราะเป็นสิทธิส่วนบุคคลของผู้ป่วย", "รายงานหัวหน้าหอผู้ป่วยเพื่อขอให้ย้ายผู้ป่วยไปห้องแยก", "สอนสุขวิทยาทั่วไปเรื่องการป้องกันการติดเชื้อ (Standard Precautions) แก่ภรรยา"], ans: 4, exp: "รักษาความลับผู้ป่วยควบคู่ไปกับการป้องกันอันตรายแก่ผู้อื่นตามหลัก Standard Precautions" },
+            { id: 28, q: "ผู้ป่วยถูกผึ้งต่อยแล้วแน่นหน้าอก หายใจขัด ผื่นขึ้นทั่วตัว ความดัน 80/50 mmHg พยาบาลควรทำอย่างไร?", choices: ["ให้กินยาแก้แพ้ Chlorpheniramine (CPM)", "จัดท่าหัวต่ำและให้อมยา Isordil", "ใช้น้ำแข็งประคบบริเวณที่ถูกต่อย", "ฉีด Adrenaline (1:1000) 0.5 mg เข้ากล้ามเนื้อ (IM) ทันที"], ans: 4, exp: "ยา Adrenaline เป็นยาอันดับแรกที่ต้องใช้ในภาวะ Anaphylactic Shock" },
+            { id: 29, q: "ผู้ป่วยเข้าเฝือกขาแล้วปวดรุนแรง ยาแก้ปวดเอาไม่อยู่ ปลายเท้าเย็นและบวมมาก พยาบาลควรประเมินสิ่งใดด่วนที่สุด?", choices: ["ยกขาสูงกว่าระดับหัวใจเพื่อลดอาการบวม", "ให้ยาแก้ปวดกลุ่ม Morphine เพิ่มเติม", "ใช้ไดร์เป่าผมลมเย็นเป่าเข้าไปในเฝือก", "ตรวจดูการเคลื่อนไหว อาการชา และชีพจรหลังเท้า (6 Ps)"], ans: 4, exp: "สงสัยภาวะ Compartment Syndrome ซึ่งเป็นภาวะวิกฤตจากการที่ความดันในช่องกล้ามเนื้อสูงเกินไป" },
+            { id: 30, q: "ทารกเกิดมา 12 ชม. ตัวเหลืองถึงหน้าอก แม่เลือดหมู่ O ลูกหมู่ A พยาบาลควรวิเคราะห์อย่างไร?", choices: ["เป็น Physiological jaundice; แนะนำมารดาให้บุตรกินนมแม่บ่อยๆ", "เป็น Breast milk jaundice ให้งดนมแม่ชั่วคราว", "เป็นภาวะปกติ; นำทารกไปตากแดดตอนเช้า", "เป็น Pathological jaundice จาก ABO incompatibility; เตรียมส่องไฟ (Phototherapy)"], ans: 4, exp: "ตัวเหลืองภายใน 24 ชม. แรกถือเป็นภาวะผิดปกติ และแม่ O ลูก A ทำให้เกิดการแตกของเม็ดเลือดแดงทารก" },
+            { id: 31, q: "ผู้ป่วย Spinal Cord Injury ระดับ T6 ปวดศีรษะรุนแรง หน้าแดง เหงื่อออกมาก BP 210/110 mmHg พยาบาลควรทำสิ่งใดก่อน?", choices: ["ดูแลให้ยา Hydralazine IV ตามแผนการรักษา", "รีบแจ้งแพทย์เพื่อขอทำ CT Scan สมอง", "เช็ดตัวลดไข้และให้ยาแก้ปวดบรรเทาอาการ", "จัดให้นั่งตัวตรง (High-Fowler's position) และตรวจสอบการคั่งของปัสสาวะ"], ans: 4, exp: "อาการบ่งบอกถึง Autonomic Dysreflexia การจัดท่าตัวตรงช่วยลดความดันและต้องรีบกำจัดสิ่งกระตุ้น (ปัสสาวะคั่ง)" },
+            { id: 32, q: "ครรภ์เกินกำหนด ผล NST พบ No acceleration และมี Late deceleration พยาบาลควรทำอย่างไร?", choices: ["แนะนำให้มารดารับประทานน้ำหวานแล้วมาตรวจซ้ำ", "เตรียมให้น้ำเกลือแร่และยา Oxytocin เพื่อชักนำการคลอด", "แนะนำให้มารดานับลูกดิ้นต่อที่บ้านและนัดตรวจซ้ำ", "แปลผล Non-reactive NST และเตรียมส่งต่อเพื่อผ่าตัดคลอด (C-Section) เร่งด่วน"], ans: 4, exp: "Late deceleration บ่งบอกถึงภาวะรกเสื่อม (Fetal distress) ทารกเสี่ยงอันตรายต้องรีบคลอด" },
+            { id: 33, q: "เด็ก 10 เดือน ร้องกวนเป็นพักๆ อาเจียน ถ่ายมูกเลือดสีแยม คลำหน้าท้องพบก้อนรูปไส้กรอก พยาบาลควรนึกถึงภาวะใด?", choices: ["ภาวะไส้ติ่งอักเสบ (Appendicitis)", "ภาวะลำไส้อุดตันจากพยาธิ (Ascariasis)", "ภาวะกระเพาะอาหารอักเสบรุนแรง (Gastroenteritis)", "ภาวะลำไส้กลืนกัน (Intussusception) และเตรียม Barium/Air Enema"], ans: 4, exp: "ก้อนรูปไส้กรอกและอุจจาระสีแยม (Currant jelly stool) เป็นอาการจำเพาะของลำไส้กลืนกัน" },
+            { id: 34, q: "ผู้ป่วยหูแว่วสั่งให้ฆ่าคนข้างๆ เริ่มกระสับกระส่าย จ้องมองผู้อื่นด้วยสายตาดุร้าย พยาบาลควรทำอย่างไรก่อน?", choices: ["เข้าไปจับมือผู้ป่วยและพูดคุยด้วยความอ่อนโยน", "อธิบายเหตุผลให้ผู้ป่วยฟังว่าเสียงที่ได้ยินนั้นไม่ใช่ความจริง", "เรียกประชุมกลุ่มผู้ป่วยคนอื่นๆ เพื่อวางแผนป้องกันตนเอง", "แยกผู้ป่วยออกไปยังพื้นที่ปลอดภัย (Isolation) และเตรียมทีมควบคุม"], ans: 4, exp: "ความปลอดภัยเป็นอันดับหนึ่ง ต้องแยกผู้ป่วยออกจากสิ่งกระตุ้นเพื่อป้องกันอันตรายต่อผู้อื่น" },
+            { id: 35, q: "ผู้สูงอายุเบาหวานสายตามัวจนฉีดยาผิดบ่อย พยาบาลควรใช้กลยุทธ์ใดตามทฤษฎีของ Orem?", choices: ["แนะนำให้ญาติย้ายมาอยู่ด้วยเพื่อทำหน้าที่ดูแลทั้งหมด", "รายงานแพทย์เพื่อขอเปลี่ยนจากยาฉีดเป็นยากินทั้งหมด", "จัดจ้างพยาบาลพิเศษมาดูแลยาทุกวัน", "ร่วมกับผู้ป่วยจัดกล่องยาแยกวัน และใช้ปากกาฉีดยาที่มีเสียงคลิกเมื่อหมุน"], ans: 4, exp: "เป็นระบบสนับสนุนและให้ความรู้ (Supportive-educative system) เพื่อส่งเสริมความสามารถในการดูแลตนเอง" },
+            { id: 36, q: "ผู้สูงอายุแผลกดทับระยะที่ 4 ผล Lab: Serum Albumin 2.2 g/dL พยาบาลควรเน้นเรื่องใด?", choices: ["ทำแผลด้วยน้ำยาฆ่าเชื้อที่รุนแรง", "นวดบริเวณรอบๆ แผลบ่อยๆ", "จัดให้ผู้ป่วยนอนบนที่นอนลมและไม่เปลี่ยนท่า", "ดูแลให้ได้รับอาหารประเภทโปรตีนสูงและพลังงานสูง"], ans: 4, exp: "โปรตีนต่ำ (Albumin 2.2) เป็นอุปสรรคสำคัญต่อการสร้างเนื้อเยื่อใหม่และการหายของแผล" },
+            { id: 37, q: "พยาบาลทิ้งเวรดึกไปพักพร้อมกันหมด ปล่อยให้ผู้ช่วยพยาบาลดูแลจนคนไข้ล้มศีรษะกระแทก พยาบาลมีความผิดข้อใด?", choices: ["การกระทำโดยเจตนา (Intentional tort)", "ความผิดฐานหมิ่นประมาทผู้ป่วย", "การทำร้ายร่างกาย (Battery)", "การทอดทิ้งผู้ป่วย (Abandonment) และประมาทเลินเล่อ (Negligence)"], ans: 4, exp: "พยาบาลละทิ้งหน้าที่และบกพร่องในการกำกับดูแลจนเกิดอันตรายต่อผู้ป่วย" },
+            { id: 38, q: "ผู้ป่วยไอเรื้อรัง 3 สัปดาห์ น้ำหนักลด เหงื่อออกตอนกลางคืน พยาบาลควรดำเนินการอย่างไรก่อน?", choices: ["ให้ยาปฏิชีวนะกลุ่ม Amoxicillin กลับไปทาน 7 วัน", "แนะนำให้ซื้อยาสมุนไพรแก้ไอมาทาน", "ส่งตรวจเอกซเรย์คอมพิวเตอร์ (CT Chest) ทันที", "ให้สวมหน้ากากอนามัย แยกไปนั่งที่ระบายอากาศดี และส่งตรวจเสมหะ (Sputum AFB)"], ans: 4, exp: "สงสัยวัณโรคปอด (TB) ต้องควบคุมการแพร่กระจายเชื้อและตรวจเสมหะเพื่อยืนยัน" },
+            { id: 39, q: "ทารกอยู่ในท่า LOA (Left Occiput Anterior) ในขณะที่ดำเนินกลไกการคลอด เมื่อส่วนนำเคลื่อนต่ำลงจนเกิดการแหงนของศีรษะทารก (Extension) ข้อใดคือคำบรรยายกลไกที่เกิดขึ้นต่อจากนี้ตามลำดับที่ถูกต้อง?", choices: ["Internal rotation -> Restitution -> External rotation", "Restitution -> External rotation -> Expulsion", "External rotation -> Restitution -> Expulsion", "Internal rotation -> Extension -> Restitution"], ans: 2, exp: "หลังจากเกิด Extension (ศีรษะคลอดออกมาแล้ว) ลำคอที่บิดจะคลายตัวเพื่อให้สัมพันธ์กับไหล่ที่อยู่ในแนวเฉียง เรียกว่า Restitution จากนั้นไหล่จะหมุนเข้าสู่แนวหน้าหลัง ทำให้เห็นศีรษะทารกหมุนภายนอก (External rotation) และตามด้วยการคลอดไหล่และลำตัว (Expulsion)" },
+            { id: 40, q: "ผู้ป่วยเบาหวานชนิดที่ 1 ซึม หายใจหอบลึก (Kussmaul) ลมหายใจมีกลิ่นผลไม้ น้ำตาล 480 mg/dL พยาบาลควรเตรียมการพยาบาลเพื่อเป้าหมายใดเป็นสำคัญ?", choices: ["การฉีด Insulin ชนิดออกฤทธิ์เร็วเข้ากล้ามเนื้อทันที", "การให้ดมออกซิเจนความเข้มข้นสูงเพื่อลดการหอบ", "การให้ยากระตุ้นความดันโลหิต (Inotropes)", "การได้รับสารน้ำทางหลอดเลือดดำ (Normal Saline) ปริมาณมาก"], ans: 4, exp: "ในภาวะ DKA เป้าหมายแรกคือแก้ไขภาวะขาดน้ำรุนแรงเพื่อกู้สัญญาณชีพก่อนการรักษาอื่น" }
+        ];
+
+        let questions = [];
+        let currentIndex = 0;
+        let answeredState = [];
+        let timerInterval = null;
+        let totalSeconds = 0;
+
+        function startQuiz() {
+            // สุ่มโจทย์ 40 ข้อ
+            questions = [...allQuestions].sort(() => Math.random() - 0.5);
+            answeredState = new Array(questions.length).fill(null);
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('question-view').classList.remove('hidden');
+            
+            totalSeconds = 0;
+            updateTimerDisplay();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => { totalSeconds++; updateTimerDisplay(); }, 1000);
+            
+            currentIndex = 0;
+            updateJumpSelect();
+            renderQuestion(0);
+        }
+
+        function updateTimerDisplay() {
+            const min = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const sec = (totalSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${min}:${sec}`;
+        }
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            const userAns = answeredState[index];
+            
+            document.getElementById('current-q').innerText = index + 1;
+            document.getElementById('progress-bar').style.width = ((index + 1) / questions.length * 100) + '%';
+            document.getElementById('question-text').innerText = q.q;
+            
+            const container = document.getElementById('choices-container');
+            container.innerHTML = '';
+            
+            const expBox = document.getElementById('explanation-box');
+            expBox.classList.add('hidden');
+
+            const prefixes = ['ก.', 'ข.', 'ค.', 'ง.'];
+            q.choices.forEach((cText, i) => {
+                const choiceId = i + 1;
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn w-full bg-white border border-slate-200 rounded-2xl p-4 text-left group relative shadow-sm hover:border-indigo-400 flex items-start gap-3 transition-all active:scale-[0.98]';
+                
+                const isCorrect = (q.ans === choiceId);
+                if (userAns !== null) {
+                    if (isCorrect) btn.classList.add('correct');
+                    else if (choiceId === userAns) btn.classList.add('wrong');
+                    else btn.classList.add('opacity-50');
+                    btn.disabled = true;
+                } else {
+                    btn.onclick = () => { answeredState[index] = choiceId; renderQuestion(index); };
+                }
+
+                btn.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full border border-slate-300 flex items-center justify-center text-sm font-bold text-slate-400 ${userAns !== null && isCorrect ? 'correct-mark' : (userAns === choiceId && !isCorrect ? 'wrong-mark' : '')}">${prefixes[i]}</div>
+                    <span class="text-slate-700 text-[15px] font-medium mt-1 leading-snug">${cText}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            if (userAns !== null && q.exp) {
+                expBox.classList.remove('hidden');
+                document.getElementById('explanation-content').innerText = q.exp;
+            }
+
+            const nextBtn = document.getElementById('next-btn');
+            const nextText = document.getElementById('next-text');
+            if (index === questions.length - 1) {
+                nextText.innerText = "ส่งข้อสอบ";
+                nextBtn.onclick = finishQuiz;
+            } else {
+                nextText.innerText = "ถัดไป";
+                nextBtn.onclick = nextQuestion;
+            }
+
+            document.getElementById('jump-select').value = index;
+            document.getElementById('content-area').scrollTop = 0;
+        }
+
+        function nextQuestion() { if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(currentIndex); } }
+        function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(currentIndex); } }
+        function jumpToQuestion(val) { if(val!=="") { currentIndex = parseInt(val); renderQuestion(currentIndex); } }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('question-view').classList.add('hidden');
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            let score = 0;
+            answeredState.forEach((ans, idx) => { if(ans === questions[idx].ans) score++; });
+            
+            document.getElementById('result-score').innerText = `${score} / ${questions.length}`;
+            document.getElementById('result-time').innerText = document.getElementById('timer-display').innerText;
+            document.getElementById('result-percent').innerText = `${Math.round((score/questions.length)*100)}%`;
+        }
+
+        function viewReview() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('question-view').classList.remove('hidden');
+            currentIndex = 0;
+            renderQuestion(0);
+        }
+
+        function resetQuiz() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function updateJumpSelect() {
+            const select = document.getElementById('jump-select');
+            select.innerHTML = '<option value="">-- ข้ามไปยังข้อ --</option>';
+            questions.forEach((q, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.innerText = `ข้อ ${i+1}: ${q.q.substring(0, 35)}...`;
+                select.appendChild(opt);
+            });
+        }
+    </script>
+</body>
+</html>
